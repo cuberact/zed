@@ -216,7 +216,50 @@ fn write_image(item: &Image) -> Result<()> {
             set_clipboard_bytes(&png_bytes, *CLIPBOARD_PNG_FORMAT)?;
         }
     }
+
+    // Most applications (Chromium, Electron and WebView2 ones among them) only
+    // look for a bitmap, and Windows synthesizes none from the registered PNG
+    // format. Set after the encoded formats so they enumerate first, and a GPUI
+    // reader still gets the exact bytes.
+    if item.format != ImageFormat::Svg {
+        if let Some(dib) = convert_to_dib(item.bytes(), item.format) {
+            set_clipboard_bytes(&dib, CF_DIB.0 as u32)?;
+        }
+    }
     Ok(())
+}
+
+/// A bottom-up 32-bit DIB, a `BITMAPINFOHEADER` followed by BGRA rows, as
+/// `CF_DIB` holds it. Windows synthesizes `CF_BITMAP` and `CF_DIBV5` from it.
+fn convert_to_dib(bytes: &[u8], format: ImageFormat) -> Option<Vec<u8>> {
+    let img_format = gpui_to_image_format(format)?;
+    let image = image::load_from_memory_with_format(bytes, img_format)
+        .map_err(|e| log::warn!("Failed to decode image for DIB conversion: {e}"))
+        .ok()?
+        .into_rgba8();
+    let (width, height) = image.dimensions();
+    if width == 0 || height == 0 {
+        return None;
+    }
+    let row_len = (width as usize).checked_mul(4)?;
+    let pixels_len = row_len.checked_mul(height as usize)?;
+
+    let mut dib = Vec::with_capacity(40 + pixels_len);
+    dib.extend_from_slice(&40u32.to_le_bytes()); // biSize
+    dib.extend_from_slice(&i32::try_from(width).ok()?.to_le_bytes());
+    // A positive height is a bottom-up DIB, the layout every reader takes.
+    dib.extend_from_slice(&i32::try_from(height).ok()?.to_le_bytes());
+    dib.extend_from_slice(&1u16.to_le_bytes()); // biPlanes
+    dib.extend_from_slice(&32u16.to_le_bytes()); // biBitCount
+    dib.extend_from_slice(&0u32.to_le_bytes()); // biCompression: BI_RGB
+    dib.extend_from_slice(&u32::try_from(pixels_len).ok()?.to_le_bytes()); // biSizeImage
+    dib.extend_from_slice(&[0u8; 16]); // resolution, biClrUsed, biClrImportant
+    for row in image.as_raw().chunks_exact(row_len).rev() {
+        for pixel in row.chunks_exact(4) {
+            dib.extend_from_slice(&[pixel[2], pixel[1], pixel[0], pixel[3]]);
+        }
+    }
+    Some(dib)
 }
 
 fn convert_to_png(bytes: &[u8], format: ImageFormat) -> Option<Vec<u8>> {
