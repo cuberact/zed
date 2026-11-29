@@ -1,0 +1,23 @@
+crates/gpui/src/svg_renderer.rs
+  s_74db8c9af9d57e::t_0e23f7aa907759 424-457
+Cargo.toml
+  s_74db8c9af9d57e::t_0e23f7aa907759 855,958
+Cargo.lock
+  s_74db8c9af9d57e::t_5c3dba56df0108 2095-2100,3948-3949,6489-6497,6521-6533,7967-7978,8715,8758,8760,14818-14828,15294,15296,15298,16832-16841,18344,18346,18353,18359,18361,18894,19441,19443,19445,19448-19449,19457
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "97131ee64c312070e449ecb6ccc61e482e00f645",
+  "prompts": {},
+  "sessions": {
+    "s_74db8c9af9d57e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "093366e1-eeb8-4c3a-9340-f3ae3faa7387",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "NkD <michal.nikodim@gmail.com>"
+    }
+  }
+}
