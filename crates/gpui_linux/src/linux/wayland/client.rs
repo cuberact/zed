@@ -1202,10 +1202,20 @@ impl WaylandConnection {
             .context("failed to receive initial Wayland state")
             .log_err();
 
+        let connection = conn.clone();
         client.register_source(
             handle.insert_source(WaylandSource::new(conn, event_queue), {
                 let mut client = pointer;
-                move |_, queue, _| queue.dispatch_pending(&mut client)
+                move |_, queue, _| {
+                    let dispatched = queue.dispatch_pending(&mut client)?;
+                    // Neither the source nor the queue passes this on: the loop would spin.
+                    // No unwinding: dropping the windows touches the dead connection.
+                    if let Some(error) = connection.protocol_error() {
+                        log::error!("the Wayland compositor closed the connection: {error}");
+                        std::process::abort();
+                    }
+                    Ok(dispatched)
+                }
             }),
             "failed to register Wayland connection source",
         )?;
