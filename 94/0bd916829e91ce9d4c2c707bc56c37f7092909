@@ -1,0 +1,21 @@
+crates/gpui_linux/src/linux/wayland/client.rs
+  s_9f82874c6b2ad8::t_556678b5e74fae 1211
+  s_9f82874c6b2ad8::t_2d5cd1fbdf5df3 1212,1214-1215
+  s_9f82874c6b2ad8::t_666a9d93c90bbc 1205,1209-1210,1213,1216-1218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "940bd916829e91ce9d4c2c707bc56c37f7092909",
+  "prompts": {},
+  "sessions": {
+    "s_9f82874c6b2ad8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "998c15d0-1059-4e46-b84c-b1898af5fb5d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "NkD <michal.nikodim@gmail.com>"
+    }
+  }
+}
