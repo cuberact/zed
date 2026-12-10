@@ -7113,7 +7113,7 @@ impl Window {
     }
 
     /// Gets the window's title at the platform level.
-    /// This is macOS specific.
+    /// This is implemented on macOS and Wayland.
     pub fn window_title(&self) -> String {
         self.platform_window.get_title()
     }

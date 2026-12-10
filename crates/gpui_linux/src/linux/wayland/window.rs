@@ -107,6 +107,7 @@ pub struct WaylandWindowState {
     children: FxHashMap<ObjectId, bool>,
     pub surface: wl_surface::WlSurface,
     app_id: Option<String>,
+    title: String,
     appearance: WindowAppearance,
     blur: Option<org_kde_kwin_blur::OrgKdeKwinBlur>,
     viewport: Option<wp_viewport::WpViewport>,
@@ -587,8 +588,9 @@ impl WaylandWindowState {
             WgpuRenderer::new(gpu_context, &raw_window, config, compositor_gpu)?
         };
 
+        let title = options.titlebar.and_then(|titlebar| titlebar.title);
         if let WaylandSurfaceState::Xdg(ref xdg_state) = surface_state {
-            if let Some(title) = options.titlebar.and_then(|titlebar| titlebar.title) {
+            if let Some(title) = title.as_ref() {
                 xdg_state.toplevel.set_title(title.to_string());
             }
 
@@ -610,6 +612,7 @@ impl WaylandWindowState {
             children: FxHashMap::default(),
             surface,
             app_id: options.app_id,
+            title: title.map(|title| title.to_string()).unwrap_or_default(),
             blur: None,
             viewport,
             globals,
@@ -1888,9 +1891,15 @@ impl PlatformWindow for WaylandWindow {
     }
 
     fn set_title(&mut self, title: &str) {
-        if let Some(toplevel) = self.borrow().surface_state.toplevel() {
+        let mut state = self.borrow_mut();
+        state.title = title.to_string();
+        if let Some(toplevel) = state.surface_state.toplevel() {
             toplevel.set_title(title.to_string());
         }
+    }
+
+    fn get_title(&self) -> String {
+        self.borrow().title.clone()
     }
 
     fn set_app_id(&mut self, app_id: &str) {
